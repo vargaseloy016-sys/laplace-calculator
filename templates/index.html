@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculadora de transformadas de Laplace e inversas con pasos y gráficas.">
+  <title>Laplace Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['\\[', '\\]']]},
+      svg: {fontCache: 'global'}
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">ℒ</span>
+      <span>LAPLACE<span class="brand-light">CALCULATOR</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="status-dot"></span>
+      <span class="status-text">Motor matemático activo</span>
+      <span class="version">v1.0</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow"><span></span> HERRAMIENTA MATEMÁTICA INTERACTIVA</div>
+      <h1>Transformadas de <span>Laplace</span></h1>
+      <p>Resuelve, comprende y visualiza cada transformación paso a paso.</p>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel input-panel">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">01 / CONFIGURACIÓN</span>
+            <h2>Calculadora</h2>
+          </div>
+          <span class="panel-icon">ƒ</span>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Tipo de operación">
+          <button class="mode-button active" data-mode="direct" type="button">
+            <span>ℒ</span> Directa
+          </button>
+          <button class="mode-button" data-mode="inverse" type="button">
+            <span>ℒ⁻¹</span> Inversa
+          </button>
+        </div>
+
+        <label class="input-label" for="expression">EXPRESIÓN MATEMÁTICA</label>
+        <div class="expression-box">
+          <span class="expression-prefix" id="expressionPrefix">f(t) =</span>
+          <input id="expression" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="3*t**2 + 2*t + 5">
+        </div>
+        <p class="input-hint" id="inputHint">Escribe la función usando la variable t.</p>
+
+        <div class="examples">
+          <div class="examples-title">EJEMPLOS RÁPIDOS</div>
+          <div class="example-list" id="exampleList">
+            <button type="button" class="example-chip" data-value="3*t**2 + 2*t + 5">Polinomio</button>
+            <button type="button" class="example-chip" data-value="sin(2*t)">Seno</button>
+            <button type="button" class="example-chip" data-value="exp(-3*t)">Exponencial</button>
+          </div>
+        </div>
+
+        <button id="calculateButton" class="calculate-button" type="button">
+          <span>Calcular transformación</span><span class="button-arrow">→</span>
+        </button>
+        <button id="clearButton" class="clear-button" type="button">Limpiar ejercicio</button>
+
+        <div class="syntax-card">
+          <div class="syntax-icon">i</div>
+          <div>
+            <strong>¿Cómo escribir las funciones?</strong>
+            <p>Usa <code>*</code> para multiplicar, <code>**</code> para potencias y funciones como <code>sin(t)</code>, <code>cos(t)</code> o <code>exp(t)</code>.</p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="results-column">
+        <div class="panel result-panel" id="resultPanel">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">02 / RESULTADO</span>
+              <h2>Transformación obtenida</h2>
+            </div>
+            <span class="result-status" id="resultStatus">EN ESPERA</span>
+          </div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-symbol">ℒ</div>
+            <h3>Tu resultado aparecerá aquí</h3>
+            <p>Introduce una expresión matemática y presiona «Calcular transformación».</p>
+          </div>
+          <div class="result-content hidden" id="resultContent">
+            <div class="result-caption" id="resultCaption">TRANSFORMADA DE LAPLACE</div>
+            <div class="result-equation" id="resultEquation"></div>
+            <button class="copy-button" id="copyButton" type="button">Copiar resultado</button>
+          </div>
+          <div class="error-message hidden" id="errorMessage"></div>
+        </div>
+
+        <div class="panel steps-panel">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">03 / DESARROLLO</span>
+              <h2>Resolución paso a paso</h2>
+            </div>
+            <span class="steps-count" id="stepsCount">0 PASOS</span>
+          </div>
+          <div id="stepsContainer" class="steps-container">
+            <div class="steps-placeholder">Aquí aparecerá el procedimiento matemático de tu ejercicio.</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="graphs-section">
+      <div class="graphs-heading">
+        <div>
+          <span class="section-kicker">04 / VISUALIZACIÓN</span>
+          <h2>Representación gráfica</h2>
+          <p>Compara la función de entrada con su transformación.</p>
+        </div>
+        <span class="graph-tag">GRÁFICAS INTERACTIVAS</span>
+      </div>
+      <div class="graph-grid">
+        <article class="panel graph-card">
+          <div class="graph-title">
+            <div><span class="graph-number">A</span><h3 id="originalGraphTitle">Función original</h3></div>
+            <span id="originalVariable" class="variable-tag">f(t)</span>
+          </div>
+          <div id="originalChart" class="chart-area">
+            <div class="chart-placeholder">La gráfica aparecerá después del cálculo.</div>
+          </div>
+        </article>
+        <article class="panel graph-card">
+          <div class="graph-title">
+            <div><span class="graph-number">B</span><h3 id="transformedGraphTitle">Función transformada</h3></div>
+            <span id="transformedVariable" class="variable-tag">F(s)</span>
+          </div>
+          <div id="transformedChart" class="chart-area">
+            <div class="chart-placeholder">La gráfica aparecerá después del cálculo.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="brand footer-brand"><span class="brand-mark">ℒ</span><span>LAPLACE<span class="brand-light">CALCULATOR</span></span></div>
+      <p>Una herramienta para aprender matemáticas paso a paso.</p>
+      <span>Desarrollado para el estudio de transformadas.</span>
+    </footer>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
