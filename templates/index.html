@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculadora de transformadas de Laplace e inversas con pasos y gráficas.">
-  <title>Laplace Calculator</title>
+  <meta name="description" content="Calculadora avanzada de transformadas de Laplace, inversas, ecuaciones diferenciales, sistemas acoplados, convolución y diagrama de polos y ceros.">
+  <title>Laplace Calculator v2.0 — Transformadas, EDOs y Análisis</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script>
@@ -27,18 +27,24 @@
       <span class="brand-mark">ℒ</span>
       <span>LAPLACE<span class="brand-light">CALCULATOR</span></span>
     </a>
+    <nav class="topbar-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-pill" id="openTableBtn">Tabla de Transformadas</button>
+      <button type="button" class="nav-pill" id="openHistoryBtn">
+        Historial <span class="badge-count" id="historyCount">0</span>
+      </button>
+    </nav>
     <div class="topbar-right">
       <span class="status-dot"></span>
-      <span class="status-text">Motor matemático activo</span>
-      <span class="version">v1.0</span>
+      <span class="status-text">Motor simbólico activo</span>
+      <span class="version">v2.0</span>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="eyebrow"><span></span> HERRAMIENTA MATEMÁTICA INTERACTIVA</div>
-      <h1>Transformadas de <span>Laplace</span></h1>
-      <p>Resuelve, comprende y visualiza cada transformación paso a paso.</p>
+      <div class="eyebrow"><span></span> SUITE SIMBÓLICA DE LAPLACE Y ECUACIONES DIFERENCIALES</div>
+      <h1>Transformadas de <span>Laplace</span> y EDOs</h1>
+      <p>Resuelve transformadas directas, inversas, ecuaciones diferenciales de orden superior, sistemas acoplados y convoluciones con análisis de polos y ceros.</p>
     </section>
 
     <section class="workspace">
@@ -51,30 +57,61 @@
           <span class="panel-icon">ƒ</span>
         </div>
 
-        <div class="mode-switch" role="group" aria-label="Tipo de operación">
+        <div class="mode-switch mode-switch-4" role="group" aria-label="Tipo de operación">
           <button class="mode-button active" data-mode="direct" type="button">
             <span>ℒ</span> Directa
           </button>
           <button class="mode-button" data-mode="inverse" type="button">
             <span>ℒ⁻¹</span> Inversa
           </button>
+          <button class="mode-button" data-mode="ode" type="button">
+            <span>y''</span> EDO / Sist.
+          </button>
+          <button class="mode-button" data-mode="convolution" type="button">
+            <span>∗</span> Convolución
+          </button>
         </div>
 
-        <label class="input-label" for="expression">EXPRESIÓN MATEMÁTICA</label>
+        <label class="input-label" for="expression" id="mainInputLabel">EXPRESIÓN MATEMÁTICA</label>
         <div class="expression-box">
           <span class="expression-prefix" id="expressionPrefix">f(t) =</span>
           <input id="expression" type="text" autocomplete="off" spellcheck="false"
-                 placeholder="3*t**2 + 2*t + 5">
+                 placeholder="3t^2 + 2exp(-t)sin(4t)">
         </div>
-        <p class="input-hint" id="inputHint">Escribe la función usando la variable t.</p>
+
+        <div id="secondExpressionGroup" class="extra-input-group hidden">
+          <label class="input-label" for="expression2">SEGUNDA FUNCIÓN g(t)</label>
+          <div class="expression-box">
+            <span class="expression-prefix">g(t) =</span>
+            <input id="expression2" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="sin(2*t)">
+          </div>
+        </div>
+
+        <div id="icGroup" class="extra-input-group hidden">
+          <label class="input-label" for="initialConditions">CONDICIONES INICIALES (OPCIONAL)</label>
+          <div class="expression-box">
+            <span class="expression-prefix">CI:</span>
+            <input id="initialConditions" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="y(0)=1, y'(0)=0">
+          </div>
+        </div>
+
+        <p class="input-hint" id="inputHint">Escribe la función en t. Admite multiplicación implícita (ej. 2t, 3sin(2t)).</p>
+
+        <div class="preview-box" id="previewBox">
+          <span class="preview-label">VISTA PREVIA</span>
+          <div class="preview-math" id="previewMath">Escribe una expresión para previsualizarla...</div>
+        </div>
+
+        <div class="keypad-section">
+          <div class="examples-title">INSERCIÓN RÁPIDA</div>
+          <div class="keypad-grid" id="keypadGrid"></div>
+        </div>
 
         <div class="examples">
-          <div class="examples-title">EJEMPLOS RÁPIDOS</div>
-          <div class="example-list" id="exampleList">
-            <button type="button" class="example-chip" data-value="3*t**2 + 2*t + 5">Polinomio</button>
-            <button type="button" class="example-chip" data-value="sin(2*t)">Seno</button>
-            <button type="button" class="example-chip" data-value="exp(-3*t)">Exponencial</button>
-          </div>
+          <div class="examples-title">EJEMPLOS POR NIVEL</div>
+          <div class="example-list" id="exampleList"></div>
         </div>
 
         <button id="calculateButton" class="calculate-button" type="button">
@@ -85,8 +122,10 @@
         <div class="syntax-card">
           <div class="syntax-icon">i</div>
           <div>
-            <strong>¿Cómo escribir las funciones?</strong>
-            <p>Usa <code>*</code> para multiplicar, <code>**</code> para potencias y funciones como <code>sin(t)</code>, <code>cos(t)</code> o <code>exp(t)</code>.</p>
+            <strong>Sintaxis admitida</strong>
+            <p id="syntaxHelp">
+              Usa <code>^</code> o <code>**</code> para potencias, <code>2t</code> o <code>2*t</code>, escalón <code>u(t-2)</code>, impulso <code>delta(t-1)</code>, <code>sen</code>/<code>sin</code>, <code>ln</code>, <code>pi</code> y <code>e</code>. En EDOs usa <code>y'</code>, <code>y''</code>, <code>int(y)</code> y separa sistemas con <code>;</code>.
+            </p>
           </div>
         </div>
       </aside>
@@ -98,17 +137,31 @@
               <span class="section-kicker">02 / RESULTADO</span>
               <h2>Transformación obtenida</h2>
             </div>
-            <span class="result-status" id="resultStatus">EN ESPERA</span>
+            <div class="status-badges">
+              <span class="verified-badge hidden" id="verifiedBadge">✓ Verificado</span>
+              <span class="result-status" id="resultStatus">EN ESPERA</span>
+            </div>
           </div>
+
           <div class="empty-state" id="emptyState">
             <div class="empty-symbol">ℒ</div>
             <h3>Tu resultado aparecerá aquí</h3>
-            <p>Introduce una expresión matemática y presiona «Calcular transformación».</p>
+            <p>Elige un modo (Directa, Inversa, EDO o Convolución), escribe tu expresión o selecciona un ejemplo rápido.</p>
           </div>
+
           <div class="result-content hidden" id="resultContent">
-            <div class="result-caption" id="resultCaption">TRANSFORMADA DE LAPLACE</div>
+            <div class="result-meta-top">
+              <div class="result-caption" id="resultCaption">TRANSFORMADA DE LAPLACE</div>
+              <div class="roc-pill hidden" id="rocPill"></div>
+            </div>
             <div class="result-equation" id="resultEquation"></div>
-            <button class="copy-button" id="copyButton" type="button">Copiar resultado</button>
+            <div class="secondary-equation hidden" id="secondaryEquation"></div>
+            <div class="result-actions">
+              <button class="action-button" id="copyButton" type="button">Copiar LaTeX</button>
+              <button class="action-button" id="copyTextButton" type="button">Copiar expresión</button>
+              <button class="action-button accent hidden" id="roundTripButton" type="button">Invertir resultado</button>
+              <button class="action-button" id="printButton" type="button">Imprimir / PDF</button>
+            </div>
           </div>
           <div class="error-message hidden" id="errorMessage"></div>
         </div>
@@ -122,7 +175,7 @@
             <span class="steps-count" id="stepsCount">0 PASOS</span>
           </div>
           <div id="stepsContainer" class="steps-container">
-            <div class="steps-placeholder">Aquí aparecerá el procedimiento matemático de tu ejercicio.</div>
+            <div class="steps-placeholder">Aquí aparecerá el procedimiento matemático detallado de tu ejercicio.</div>
           </div>
         </div>
       </section>
@@ -131,29 +184,88 @@
     <section class="graphs-section">
       <div class="graphs-heading">
         <div>
-          <span class="section-kicker">04 / VISUALIZACIÓN</span>
-          <h2>Representación gráfica</h2>
-          <p>Compara la función de entrada con su transformación.</p>
+          <span class="section-kicker">04 / VISUALIZACIÓN Y ANÁLISIS</span>
+          <h2>Gráficas y Plano Complejo s</h2>
+          <p>Compara tiempo, frecuencia, impulsos y estabilidad mediante polos y ceros.</p>
         </div>
-        <span class="graph-tag">GRÁFICAS INTERACTIVAS</span>
+        <div class="range-controls">
+          <div class="range-presets" aria-label="Rangos rápidos">
+            <button type="button" class="preset-btn" data-tmin="0" data-tmax="5" data-smin="-4" data-smax="6">[0, 5]</button>
+            <button type="button" class="preset-btn" data-tmin="0" data-tmax="10" data-smin="-4" data-smax="10">[0, 10]</button>
+            <button type="button" class="preset-btn" data-tmin="0" data-tmax="25" data-smin="-6" data-smax="15">[0, 25]</button>
+            <button type="button" class="preset-btn" data-tmin="-2" data-tmax="10" data-smin="-8" data-smax="8">[-2, 10]</button>
+          </div>
+          <label>t: <input type="number" id="tMinInput" value="0" step="1"> a <input type="number" id="tMaxInput" value="10" step="1"></label>
+          <label>s: <input type="number" id="sMinInput" value="-4" step="1"> a <input type="number" id="sMaxInput" value="10" step="1"></label>
+          <button type="button" class="range-btn" id="updateRangeBtn">Aplicar</button>
+        </div>
       </div>
+
       <div class="graph-grid">
         <article class="panel graph-card">
           <div class="graph-title">
-            <div><span class="graph-number">A</span><h3 id="originalGraphTitle">Función original</h3></div>
-            <span id="originalVariable" class="variable-tag">f(t)</span>
+            <div><span class="graph-number">A</span><h3 id="originalGraphTitle">Dominio del tiempo</h3></div>
+            <div class="graph-tools">
+              <button type="button" class="tool-toggle" id="toggleDerivBtn" title="Mostrar derivada numérica f'(t)">f'(t)</button>
+              <button type="button" class="tool-toggle" id="toggleIntegralBtn" title="Mostrar integral acumulada ∫f(t)dt">∫f dt</button>
+              <button type="button" class="tool-toggle" id="toggleTimeSliderBtn" title="Mostrar/ocultar barra de zoom inferior">Slider</button>
+              <button type="button" class="tool-icon" id="resetTimeZoomBtn" title="Restablecer zoom">↺</button>
+              <button type="button" class="tool-icon" id="expandTimeBtn" title="Ampliar gráfica">⤢</button>
+              <button type="button" class="tool-icon" id="downloadTimeBtn" title="Descargar PNG">PNG</button>
+              <span id="originalVariable" class="variable-tag">f(t)</span>
+            </div>
           </div>
           <div id="originalChart" class="chart-area">
             <div class="chart-placeholder">La gráfica aparecerá después del cálculo.</div>
           </div>
+          <div class="inspector-bar hidden" id="timeInspector">
+            <span class="inspector-title">INSPECTOR t</span>
+            <input type="range" id="timeScrubber" min="0" max="299" value="0">
+            <span class="inspector-readout" id="timeReadout">Haz clic o desliza para inspeccionar</span>
+          </div>
         </article>
+
         <article class="panel graph-card">
           <div class="graph-title">
-            <div><span class="graph-number">B</span><h3 id="transformedGraphTitle">Función transformada</h3></div>
-            <span id="transformedVariable" class="variable-tag">F(s)</span>
+            <div><span class="graph-number">B</span><h3 id="transformedGraphTitle">Dominio de la frecuencia</h3></div>
+            <div class="graph-tools">
+              <button type="button" class="tool-toggle" id="toggleMagBtn" title="Mostrar magnitud |F(s)|">|F(s)|</button>
+              <button type="button" class="tool-toggle" id="toggleLogYBtn" title="Escala logarítmica en eje Y">Log Y</button>
+              <button type="button" class="tool-toggle active" id="toggleAsymBtn" title="Mostrar asíntotas verticales en polos reales">Asíntotas</button>
+              <button type="button" class="tool-toggle" id="toggleFreqSliderBtn" title="Mostrar/ocultar barra de zoom inferior">Slider</button>
+              <button type="button" class="tool-icon" id="resetFreqZoomBtn" title="Restablecer zoom">↺</button>
+              <button type="button" class="tool-icon" id="expandFreqBtn" title="Ampliar gráfica">⤢</button>
+              <button type="button" class="tool-icon" id="downloadFreqBtn" title="Descargar PNG">PNG</button>
+              <span id="transformedVariable" class="variable-tag">F(s)</span>
+            </div>
           </div>
           <div id="transformedChart" class="chart-area">
             <div class="chart-placeholder">La gráfica aparecerá después del cálculo.</div>
+          </div>
+          <div class="inspector-bar hidden" id="freqInspector">
+            <span class="inspector-title">INSPECTOR s</span>
+            <input type="range" id="freqScrubber" min="0" max="299" value="0">
+            <span class="inspector-readout" id="freqReadout">Haz clic o desliza para inspeccionar</span>
+          </div>
+        </article>
+
+        <article class="panel graph-card graph-card-wide">
+          <div class="graph-title">
+            <div><span class="graph-number">C</span><h3>Diagrama de Polos (×) y Ceros (○) — Plano s</h3></div>
+            <div class="graph-tools">
+              <button type="button" class="tool-toggle active" id="toggleDampingGridBtn" title="Mostrar círculos de frecuencia natural ωₙ y rayos de amortiguamiento ζ">Malla ζ/ωₙ</button>
+              <button type="button" class="tool-toggle active" id="toggleRocShadeBtn" title="Sombrear Región de Convergencia (ROC)">ROC</button>
+              <button type="button" class="tool-icon" id="expandPzBtn" title="Ampliar plano complejo">⤢</button>
+              <button type="button" class="tool-icon" id="downloadPzBtn" title="Descargar PNG">PNG</button>
+              <span id="stabilityTag" class="stability-tag">SIN ANÁLISIS</span>
+            </div>
+          </div>
+          <div id="pzSummary" class="pz-summary hidden"></div>
+          <div id="poleZeroChart" class="chart-area chart-area-pz">
+            <div class="chart-placeholder">El mapa de polos, ceros y estabilidad aparecerá cuando la función en s sea racional.</div>
+          </div>
+          <div class="pz-detail-bar hidden" id="pzDetailBar">
+            Haz clic en cualquier polo (×) o cero (○) del plano s para ver su frecuencia natural ωₙ, amortiguamiento ζ y constante de tiempo τ.
           </div>
         </article>
       </div>
@@ -162,10 +274,69 @@
     <footer class="footer">
       <div class="brand footer-brand"><span class="brand-mark">ℒ</span><span>LAPLACE<span class="brand-light">CALCULATOR</span></span></div>
       <p>Autor: Eloy Vargas Villavicencio.</p>
-      <span>Ecuaciones diferenciales.</span><br>
+      <span>Ecuaciones diferenciales.</span>
       <span>Ingenieria de Sistemas - UNAJMA.</span>
     </footer>
   </main>
+
+  <!-- Modal Tabla de Transformadas -->
+  <div class="modal-backdrop hidden" id="tableModal">
+    <div class="modal-card panel">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">REFERENCIA RÁPIDA</span>
+          <h2>Tabla de Transformadas y Teoremas</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="tableModal">✕</button>
+      </div>
+      <p class="modal-subtitle">Haz clic en cualquier fila para cargarla automáticamente en la calculadora.</p>
+      <div class="table-scroll">
+        <table class="laplace-table" id="referenceTable">
+          <thead>
+            <tr>
+              <th>Propiedad / Función f(t)</th>
+              <th>Transformada F(s)</th>
+              <th>ROC / Nota</th>
+              <th>Cargar</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Historial -->
+  <div class="modal-backdrop hidden" id="historyModal">
+    <div class="modal-card panel">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">ACTIVIDAD RECIENTE</span>
+          <h2>Historial de Cálculos</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="action-button" id="clearHistoryBtn">Limpiar historial</button>
+          <button type="button" class="modal-close" data-close="historyModal">✕</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal Gráfica Ampliada -->
+  <div class="modal-backdrop hidden" id="chartModal">
+    <div class="modal-card modal-card-wide panel">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">VISTA INTERACTIVA AMPLIADA</span>
+          <h2 id="chartModalTitle">Gráfica</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="chartModal">✕</button>
+      </div>
+      <div id="expandedChartArea" class="expanded-chart-area"></div>
+    </div>
+  </div>
+
   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
